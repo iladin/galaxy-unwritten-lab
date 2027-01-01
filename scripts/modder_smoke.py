@@ -26,11 +26,20 @@ def main():
         targets = [s for s in encounter["world"]["ships"] if s.get("class") == "Corsair"]
         before_ids = {s["id"] for s in first["world"]["ships"]}
         targets = [s for s in targets if s["id"] not in before_ids]
+        targets = [s for s in targets if str(s["id"]) == str(spawned.get("result"))]
         if not targets:
             raise RuntimeError("Spawned Corsair not visible in world state")
         print(json.dumps({"corsair_count": len(targets)}))
         fleet = call(a.exe, "play", "lua", 'return game.give_ship("Lancer")')
-        print(json.dumps({"give_ship_result": fleet.get("result")}))
+        friendly_id = str(fleet.get("result"))
+        friendly = call(a.exe, "play", "state")
+        matches = [s for s in friendly["world"]["ships"] if str(s["id"]) == friendly_id and s.get("class") == "Lancer"]
+        if not matches:
+            raise RuntimeError("Granted Lancer missing from world")
+        order = call(a.exe, "play", "lua", 'return game.order{ship=' + str(int(friendly_id)) + ',kind="follow",target="player"}')
+        print(json.dumps({"friendly_id": friendly_id, "order_result": order.get("result")}))
+        if str(order.get("result")).lower() != "true":
+            raise RuntimeError("Follow order rejected")
         call(a.exe, "play", "speed", "4")
         call(a.exe, "play", "wait", "30")
         second = call(a.exe, "play", "state")
