@@ -20,6 +20,13 @@ def main():
     try:
         call(a.exe, "play", "start", a.fixture, "--speed", "1", "--seed", "1729")
         first = call(a.exe, "play", "state", "store")
+        spawned = call(a.exe, "play", "lua", 'return game.spawn_ship{faction="RedJackals", class="Corsair", near="player", name="GU Lab Target"}')
+        print(json.dumps({"spawn_response_keys": sorted(spawned)}))
+        encounter = call(a.exe, "play", "state")
+        targets = [s for s in encounter["world"]["ships"] if s.get("class") == "Corsair"]
+        if not targets:
+            raise RuntimeError("Spawned Corsair not visible in world state")
+        print(json.dumps({"corsair_count": len(targets)}))
         call(a.exe, "play", "speed", "4")
         call(a.exe, "play", "wait", "30")
         second = call(a.exe, "play", "state")
