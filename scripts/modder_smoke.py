@@ -44,6 +44,8 @@ def main():
         if str(attack.get("result")).lower() != "true":
             raise RuntimeError("Attack order rejected")
         print(json.dumps({"attack_order_accepted": True}))
+        ordered = call(a.exe, "play", "state")
+        print(json.dumps({"orders_after_attack": [{k: s.get(k) for k in ("id", "order", "distance", "hull", "shield")} for s in ordered["world"]["ships"] if str(s["id"]) in {friendly_id, str(spawned["result"])}]}))
         call(a.exe, "play", "speed", "4")
         call(a.exe, "play", "wait", "30")
         second = call(a.exe, "play", "state")
@@ -51,6 +53,8 @@ def main():
         def combat_state(state):
             return [{k: s.get(k) for k in ("id", "class", "hull", "shield", "order", "km")} for s in state["world"]["ships"] if str(s["id"]) in ids]
         print(json.dumps({"combat_before": combat_state(friendly), "combat_after": combat_state(second)}))
+        outcome = call(a.exe, "play", "lua", 'return game.ship(' + str(int(spawned["result"])) + ') ~= nil')
+        print(json.dumps({"target_still_exists": outcome.get("result")}))
         print(json.dumps({"game_seconds_start": first["game_seconds"], "game_seconds_end": second["game_seconds"], "speed": second.get("speed"), "world_keys": sorted(second["world"])}))
         if second.get("speed") != 4:
             raise RuntimeError("Simulation speed did not change")
