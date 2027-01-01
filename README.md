@@ -18,3 +18,7 @@ Use a dedicated test bridge via the game's `-SFAiPilotDir=` argument. Once a dis
     python scripts/native_smoke.py --bridge <test-directory> --pid <engine-pid>
 
 This validates the session marker and sends a read-only pilots request. It never takes a companion or issues orders. Run `python -m unittest discover -s tests -v` for fake-bridge tests without the game. Automatic scenario bootstrap is not yet supported or verified. Keep private runner configuration and personal saves out of this repository.
+
+### Native bootstrap research (1.1.3, Steam build 27793903)
+
+Executable inspection found candidate identifiers `SFNewGame`, `SFNewGameStep`, `SFNewGameKeep`, `SFSandboxSeed=`, `SFSandboxSectors=`, `SFSandboxStart=`, and `SFSandboxLoad=`. These are not verified CLI contracts. Do not use Keep or Load against personal saves. Next experiment: inspect nearby diagnostic format strings to establish syntax and save behavior before launching a new galaxy. A separate bridge directory alone does not isolate game saves.
